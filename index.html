@@ -1,0 +1,490 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SDA Diag — Diagnostics Immobiliers Professionnels</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.14.1/dist/cdn.min.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Playfair+Display:wght@700;800&display=swap" rel="stylesheet">
+<script>
+tailwind.config = {
+  theme: {
+    extend: {
+      colors: {
+        primary: {
+          50: '#eef2ff',
+          100: '#e0e7ff',
+          200: '#c7d2fe',
+          300: '#a5b4fc',
+          400: '#818cf8',
+          500: '#6366f1',
+          600: '#4f46e5',
+          700: '#4338ca',
+          800: '#3730a3',
+          900: '#312e81',
+        },
+        accent: {
+          400: '#38bdf8',
+          500: '#0ea5e9',
+          600: '#0284c7',
+        },
+        dark: {
+          800: '#0f172a',
+          900: '#020617',
+        }
+      },
+      fontFamily: {
+        'inter': ['Inter', 'sans-serif'],
+        'playfair': ['Playfair Display', 'serif'],
+      }
+    }
+  }
+}
+</script>
+<style>
+  * { scroll-behavior: smooth; }
+  body { font-family: 'Inter', sans-serif; }
+
+  @keyframes fadeInUp {
+    from { opacity: 0; transform: translateY(40px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes fadeInLeft {
+    from { opacity: 0; transform: translateX(-40px); }
+    to { opacity: 1; transform: translateX(0); }
+  }
+  @keyframes fadeInRight {
+    from { opacity: 0; transform: translateX(40px); }
+    to { opacity: 1; transform: translateX(0); }
+  }
+  @keyframes float {
+    0%, 100% { transform: translateY(0px); }
+    50% { transform: translateY(-15px); }
+  }
+  @keyframes pulse-ring {
+    0% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(99,102,241,0.4); }
+    70% { transform: scale(1); box-shadow: 0 0 0 20px rgba(99,102,241,0); }
+    100% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(99,102,241,0); }
+  }
+  @keyframes gradientShift {
+    0% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+    100% { background-position: 0% 50%; }
+  }
+
+  .animate-fadeInUp { animation: fadeInUp 0.8s ease forwards; }
+  .animate-fadeInLeft { animation: fadeInLeft 0.8s ease forwards; }
+  .animate-fadeInRight { animation: fadeInRight 0.8s ease forwards; }
+  .animate-float { animation: float 4s ease-in-out infinite; }
+  .animate-pulse-ring { animation: pulse-ring 2s ease-in-out infinite; }
+
+  .hero-gradient {
+    background: linear-gradient(135deg, #0f172a 0%, #1e1b4b 40%, #312e81 70%, #4338ca 100%);
+    background-size: 300% 300%;
+    animation: gradientShift 8s ease infinite;
+  }
+
+  .glass-card {
+    background: rgba(255,255,255,0.05);
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba(255,255,255,0.1);
+  }
+
+  .service-card {
+    transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+  }
+  .service-card:hover {
+    transform: translateY(-8px);
+    box-shadow: 0 25px 50px rgba(99,102,241,0.2);
+  }
+
+  .btn-primary {
+    background: linear-gradient(135deg, #4f46e5, #0ea5e9);
+    transition: all 0.3s ease;
+    position: relative;
+    overflow: hidden;
+  }
+  .btn-primary::before {
+    content: '';
+    position: absolute;
+    top: 0; left: -100%;
+    width: 100%; height: 100%;
+    background: linear-gradient(135deg, #0ea5e9, #4f46e5);
+    transition: left 0.3s ease;
+  }
+  .btn-primary:hover::before { left: 0; }
+  .btn-primary span { position: relative; z-index: 1; }
+
+  .nav-link {
+    position: relative;
+    transition: color 0.3s ease;
+  }
+  .nav-link::after {
+    content: '';
+    position: absolute;
+    bottom: -4px; left: 0;
+    width: 0; height: 2px;
+    background: linear-gradient(135deg, #4f46e5, #0ea5e9);
+    transition: width 0.3s ease;
+  }
+  .nav-link:hover::after { width: 100%; }
+
+  .section-reveal {
+    opacity: 0;
+    transform: translateY(30px);
+    transition: all 0.7s ease;
+  }
+  .section-reveal.visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  .gradient-text {
+    background: linear-gradient(135deg, #4f46e5, #0ea5e9);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  .diag-icon {
+    width: 64px; height: 64px;
+    border-radius: 16px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 28px;
+  }
+
+  .stat-card {
+    background: linear-gradient(135deg, rgba(79,70,229,0.1), rgba(14,165,233,0.1));
+    border: 1px solid rgba(79,70,229,0.2);
+    transition: all 0.3s ease;
+  }
+  .stat-card:hover {
+    background: linear-gradient(135deg, rgba(79,70,229,0.2), rgba(14,165,233,0.2));
+    transform: scale(1.03);
+  }
+
+  .form-input {
+    background: rgba(255,255,255,0.05);
+    border: 1px solid rgba(255,255,255,0.15);
+    color: white;
+    transition: all 0.3s ease;
+  }
+  .form-input::placeholder { color: rgba(255,255,255,0.4); }
+  .form-input:focus {
+    outline: none;
+    border-color: #4f46e5;
+    background: rgba(79,70,229,0.1);
+    box-shadow: 0 0 0 3px rgba(79,70,229,0.2);
+  }
+
+  .timeline-item::before {
+    content: '';
+    position: absolute;
+    left: -29px; top: 6px;
+    width: 14px; height: 14px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #4f46e5, #0ea5e9);
+    box-shadow: 0 0 0 4px rgba(79,70,229,0.2);
+  }
+
+  .badge {
+    background: linear-gradient(135deg, rgba(79,70,229,0.2), rgba(14,165,233,0.2));
+    border: 1px solid rgba(79,70,229,0.4);
+    color: #a5b4fc;
+  }
+
+  ::-webkit-scrollbar { width: 6px; }
+  ::-webkit-scrollbar-track { background: #0f172a; }
+  ::-webkit-scrollbar-thumb { background: #4f46e5; border-radius: 3px; }
+</style>
+</head>
+<body class="bg-slate-950 text-white" x-data="{ menuOpen: false, activeSection: 'accueil' }">
+
+<!-- ═══════════════════════════════════════ -->
+<!-- HEADER NAVIGATION                       -->
+<!-- ═══════════════════════════════════════ -->
+<header class="fixed top-0 left-0 right-0 z-50 transition-all duration-300" id="mainHeader">
+  <div class="absolute inset-0 bg-slate-950/90 backdrop-blur-xl border-b border-white/5"></div>
+  <div class="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="flex items-center justify-between h-20">
+
+      <!-- Logo -->
+      <a href="#accueil" class="flex items-center gap-3 group">
+        <div class="w-10 h-10 rounded-xl flex items-center justify-center" style="background: linear-gradient(135deg, #4f46e5, #0ea5e9);">
+          <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/>
+          </svg>
+        </div>
+        <div>
+          <span class="text-xl font-bold gradient-text">SDA Diag</span>
+          <p class="text-xs text-slate-400 -mt-1">Diagnostics Immobiliers</p>
+        </div>
+      </a>
+
+      <!-- Desktop Nav -->
+      <nav class="hidden md:flex items-center gap-8">
+        <a href="#accueil" class="nav-link text-slate-300 hover:text-white text-sm font-medium">Accueil</a>
+        <a href="#services" class="nav-link text-slate-300 hover:text-white text-sm font-medium">Services</a>
+        <a href="#a-propos" class="nav-link text-slate-300 hover:text-white text-sm font-medium">À propos</a>
+        <a href="#contact" class="nav-link text-slate-300 hover:text-white text-sm font-medium">Contact</a>
+        <a href="#contact" class="btn-primary px-5 py-2.5 rounded-xl text-sm font-semibold text-white">
+          <span>Demander un devis</span>
+        </a>
+      </nav>
+
+      <!-- Mobile Burger -->
+      <button @click="menuOpen = !menuOpen" class="md:hidden w-10 h-10 flex items-center justify-center rounded-lg bg-white/5 border border-white/10">
+        <svg x-show="!menuOpen" class="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/>
+        </svg>
+        <svg x-show="menuOpen" class="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+        </svg>
+      </button>
+    </div>
+  </div>
+
+  <!-- Mobile Menu -->
+  <div x-show="menuOpen" x-transition:enter="transition ease-out duration-200" x-transition:enter-start="opacity-0 -translate-y-2" x-transition:enter-end="opacity-100 translate-y-0" x-transition:leave="transition ease-in duration-150" x-transition:leave-start="opacity-100 translate-y-0" x-transition:leave-end="opacity-0 -translate-y-2" class="relative md:hidden bg-slate-900/98 backdrop-blur-xl border-b border-white/5">
+    <nav class="max-w-7xl mx-auto px-4 py-6 flex flex-col gap-4">
+      <a href="#accueil" @click="menuOpen=false" class="text-slate-300 hover:text-white font-medium py-2 border-b border-white/5">Accueil</a>
+      <a href="#services" @click="menuOpen=false" class="text-slate-300 hover:text-white font-medium py-2 border-b border-white/5">Services</a>
+      <a href="#a-propos" @click="menuOpen=false" class="text-slate-300 hover:text-white font-medium py-2 border-b border-white/5">À propos</a>
+      <a href="#contact" @click="menuOpen=false" class="text-slate-300 hover:text-white font-medium py-2 border-b border-white/5">Contact</a>
+      <a href="#contact" @click="menuOpen=false" class="btn-primary mt-2 px-5 py-3 rounded-xl text-sm font-semibold text-white text-center">
+        <span>Demander un devis gratuit</span>
+      </a>
+    </nav>
+  </div>
+</header>
+
+
+<!-- ═══════════════════════════════════════ -->
+<!-- HERO SECTION                            -->
+<!-- ═══════════════════════════════════════ -->
+<section id="accueil" class="relative min-h-screen flex items-center hero-gradient overflow-hidden">
+
+  <!-- Background decorations -->
+  <div class="absolute inset-0 overflow-hidden pointer-events-none">
+    <div class="absolute top-20 right-0 w-[600px] h-[600px] rounded-full opacity-10" style="background: radial-gradient(circle, #4f46e5, transparent 70%);"></div>
+    <div class="absolute bottom-0 left-0 w-[400px] h-[400px] rounded-full opacity-10" style="background: radial-gradient(circle, #0ea5e9, transparent 70%);"></div>
+    <!-- Grid pattern -->
+    <svg class="absolute inset-0 w-full h-full opacity-5" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <pattern id="grid" width="60" height="60" patternUnits="userSpaceOnUse">
+          <path d="M 60 0 L 0 0 0 60" fill="none" stroke="white" stroke-width="0.5"/>
+        </pattern>
+      </defs>
+      <rect width="100%" height="100%" fill="url(#grid)"/>
+    </svg>
+  </div>
+
+  <div class="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-32 pb-24">
+    <div class="grid lg:grid-cols-2 gap-16 items-center">
+
+      <!-- Left Content -->
+      <div class="animate-fadeInLeft">
+        <div class="inline-flex items-center gap-2 badge px-4 py-2 rounded-full text-sm font-medium mb-6">
+          <span class="w-2 h-2 rounded-full bg-green-400 animate-pulse"></span>
+          Certifié & Agréé — Disponible 7j/7
+        </div>
+        <h1 class="text-5xl lg:text-7xl font-black leading-tight mb-6" style="font-family: 'Playfair Display', serif;">
+          Diagnostics<br>
+          <span class="gradient-text">Immobiliers</span><br>
+          <span class="text-4xl lg:text-5xl font-bold text-slate-300">de confiance</span>
+        </h1>
+        <p class="text-slate-400 text-lg leading-relaxed mb-8 max-w-lg">
+          SDA Diag vous accompagne dans toutes vos obligations réglementaires avant vente ou location. Diagnostics certifiés, rapports détaillés, délais garantis — nous sécurisons vos transactions immobilières.
+        </p>
+        <div class="flex flex-wrap gap-4 mb-12">
+          <a href="#contact" class="btn-primary px-8 py-4 rounded-2xl font-bold text-lg text-white inline-flex items-center gap-3">
+            <span>Obtenir un devis gratuit</span>
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8l4 4m0 0l-4 4m4-4H3"/>
+            </svg>
+          </a>
+          <a href="#services" class="px-8 py-4 rounded-2xl font-bold text-lg text-white border border-white/20 hover:bg-white/10 transition-all duration-300 inline-flex items-center gap-3">
+            <span>Nos services</span>
+          </a>
+        </div>
+        <!-- Trust badges -->
+        <div class="flex flex-wrap gap-6">
+          <div class="flex items-center gap-2">
+            <svg class="w-5 h-5 text-green-400" fill="currentColor" viewBox="0 0 20 20">
+              <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/>
+            </svg>
+            <span class="text-slate-400 text-sm">Certifié COFRAC</span>
+          </div>
+          <div class="flex items-center gap-2">
+            <svg class="w-5 h-5 text-green-400" fill="currentColor" viewBox="0 0 20 20">
+              <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/>
+            </svg>
+            <span class="text-slate-400 text-sm">Rapport en 24h</span>
+          </div>
+          <div class="flex items-center gap-2">
+            <svg class="w-5 h-5 text-green-400" fill="currentColor" viewBox="0 0 20 20">
+              <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/>
+            </svg>
+            <span class="text-slate-400 text-sm">Assurance RC Pro</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right Visual -->
+      <div class="hidden lg:flex justify-center items-center animate-fadeInRight">
+        <div class="relative">
+          <!-- Main card -->
+          <div class="animate-float w-80 h-96 rounded-3xl glass-card p-8 flex flex-col justify-between" style="border: 1px solid rgba(99,102,241,0.3);">
+            <div>
+              <div class="w-16 h-16 rounded-2xl mb-6" style="background: linear-gradient(135deg, #4f46e5, #0ea5e9);">
+                <div class="w-full h-full flex items-center justify-center">
+                  <svg class="w-8 h-8 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+                  </svg>
+                </div>
+              </div>
+              <h3 class="text-xl font-bold text-white mb-2">Rapport DPE</h3>
+              <p class="text-slate-400 text-sm">Diagnostic de Performance Énergétique complet</p>
+            </div>
+            <div class="space-y-3">
+              <div class="flex items-center justify-between">
+                <span class="text-slate-400 text-sm">Classe énergie</span>
+                <span class="px-3 py-1 rounded-full text-xs font-bold bg-green-500/20 text-green-400 border border-green-500/30">C</span>
+              </div>
+              <div class="flex items-center justify-between">
+                <span class="text-slate-400 text-sm">Statut</span>
+                <span class="flex items-center gap-1 text-green-400 text-sm font-medium">
+                  <span class="w-2 h-2 rounded-full bg-green-400"></span>
+                  Validé
+                </span>
+              </div>
+              <div class="w-full h-2 rounded-full bg-white/10">
+                <div class="h-2 rounded-full" style="width: 70%; background: linear-gradient(90deg, #4f46e5, #0ea5e9);"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Floating cards -->
+          <div class="absolute -top-6 -right-8 glass-card rounded-2xl p-4 w-44" style="animation: float 4s ease-in-out infinite 1s;">
+            <div class="flex items-center gap-3">
+              <div class="w-10 h-10 rounded-xl flex items-center justify-center text-lg" style="background: rgba(16,185,129,0.2);">🏅</div>
+              <div>
+                <p class="text-white text-xs font-bold">+1 200</p>
+                <p class="text-slate-400 text-xs">diagnostics réalisés</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="absolute -bottom-4 -left-10 glass-card rounded-2xl p-4 w-48" style="animation: float 4s ease-in-out infinite 2s;">
+            <div class="flex items-center gap-3">
+              <div class="w-10 h-10 rounded-xl flex items-center justify-center text-lg" style="background: rgba(79,70,229,0.2);">⚡</div>
+              <div>
+                <p class="text-white text-xs font-bold">Rapport 24h</p>
+                <p class="text-slate-400 text-xs">délai garanti</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Stats row -->
+    <div class="mt-20 grid grid-cols-2 md:grid-cols-4 gap-6">
+      <div class="stat-card rounded-2xl p-6 text-center">
+        <p class="text-3xl font-black gradient-text mb-1">1 200+</p>
+        <p class="text-slate-400 text-sm">Diagnostics réalisés</p>
+      </div>
+      <div class="stat-card rounded-2xl p-6 text-center">
+        <p class="text-3xl font-black gradient-text mb-1">98%</p>
+        <p class="text-slate-400 text-sm">Clients satisfaits</p>
+      </div>
+      <div class="stat-card rounded-2xl p-6 text-center">
+        <p class="text-3xl font-black gradient-text mb-1">24h</p>
+        <p class="text-slate-400 text-sm">Délai de rendu</p>
+      </div>
+      <div class="stat-card rounded-2xl p-6 text-center">
+        <p class="text-3xl font-black gradient-text mb-1">10+</p>
+        <p class="text-slate-400 text-sm">Années d'expérience</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Wave -->
+  <div class="absolute bottom-0 left-0 right-0">
+    <svg viewBox="0 0 1440 80" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <path d="M0,40 C360,80 1080,0 1440,40 L1440,80 L0,80 Z" fill="#020617"/>
+    </svg>
+  </div>
+</section>
+
+
+<!-- ═══════════════════════════════════════ -->
+<!-- SERVICES SECTION                        -->
+<!-- ═══════════════════════════════════════ -->
+<section id="services" class="py-28 bg-slate-950">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+
+    <!-- Section header -->
+    <div class="text-center mb-20 section-reveal">
+      <div class="inline-flex items-center gap-2 badge px-4 py-2 rounded-full text-sm font-medium mb-6">
+        🏠 Nos expertises
+      </div>
+      <h2 class="text-4xl lg:text-6xl font-black mb-6" style="font-family: 'Playfair Display', serif;">
+        Tous vos <span class="gradient-text">diagnostics</span><br>
+        en un seul endroit
+      </h2>
+      <p class="text-slate-400 text-lg max-w-2xl mx-auto">
+        Conformes aux dernières réglementations en vigueur, nos diagnostics immobiliers sécurisent vos ventes et locations. Chaque intervention est réalisée par un technicien certifié.
+      </p>
+    </div>
+
+    <!-- Services grid -->
+    <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
+
+      <!-- DPE -->
+      <div class="service-card section-reveal bg-slate-900 rounded-3xl p-8 border border-white/5">
+        <div class="diag-icon mb-6" style="background: linear-gradient(135deg, rgba(79,70,229,0.3), rgba(14,165,233,0.3));">
+          <span>⚡</span>
+        </div>
+        <div class="flex items-start justify-between mb-4">
+          <h3 class="text-xl font-bold text-white">DPE</h3>
+          <span class="badge px-3 py-1 rounded-full text-xs font-semibold">Obligatoire</span>
+        </div>
+        <p class="text-slate-400 text-sm leading-relaxed mb-6">
+          Le Diagnostic de Performance Énergétique évalue la consommation d'énergie et l'impact carbone de votre bien. Indispensable pour toute vente ou location, il classe votre logement de A à G.
+        </p>
+        <div class="border-t border-white/5 pt-6">
+          <div class="flex items-center justify-between">
+            <div>
+              <p class="text-slate-500 text-xs mb-1">À partir de</p>
+              <p class="text-2xl font-black gradient-text">90 €</p>
+            </div>
+            <div class="text-right">
+              <p class="text-slate-500 text-xs mb-1">Validité</p>
+              <p class="text-white font-semibold text-sm">10 ans</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Amiante -->
+      <div class="service-card section-reveal bg-slate-900 rounded-3xl p-8 border border-white/5">
+        <div class="diag-icon mb-6" style="background: linear-gradient(135deg, rgba(239,68,68,0.3), rgba(251,146,60,0.3));">
+          <span>🔬</span>
+        </div>
+        <div class="flex items-start justify-between mb-4">
+          <h3 class="text-xl font-bold text-white">Amiante</h3>
+          <span class="badge px-3 py-1 rounded-full text-xs font-semibold">Obligatoire</span>
+        </div>
+        <p class="text-slate-400 text-sm leading-relaxed mb-6">
+          Obligatoire pour tout bien dont le permis de construire est antérieur au 1er juillet 1997, ce diagnostic détecte la présence de matériaux contenant de l'amiante et évalue les risques sanitaires.
+        </p>
+        <div class="border-t border-white/5 pt-6">
+          <div class="flex items-center justify-between">
+            <div>
+              <p class="text-slate-500 text-xs mb-1">À partir de</p>
+              <p class="text-2xl font-black gradient-text">110 €</p>
+            </div>
+            <div class="text-right">
+              <p class="text-slate-500 text-xs mb-1">Validité
